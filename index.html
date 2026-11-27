@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Qibla Finder — Direction to Kaaba | By Mahesh Kumar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea; --surface:#ffffff; --surface2:#ece8dd; --ink:#17211c; --muted:#5c6a62;
+    --line:#ddd6c7; --emerald:#0b6b4f; --emerald-dark:#084c38; --gold:#c19a2e; --gold-soft:#f3e5b8;
+    --red:#c0392b; --shadow:0 10px 30px rgba(23,33,28,.10); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1713; --surface:#17211c; --surface2:#1e2b24; --ink:#eef2ec; --muted:#a7b5ab; --line:#2c3a33; --emerald:#2fbb8c; --emerald-dark:#7adbb9; --gold:#e2b93c; --gold-soft:#3a331a; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  button,[role="button"],select,input{ min-height:44px; font-family:inherit; font-size:16px; }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 36px}
+  /* Header */
+  .hero{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+  .hero h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:800}
+  .hero h1 span{color:var(--emerald)}
+  .hero p{margin:8px 0 0;color:var(--muted);max-width:560px;font-size:16px}
+  .arabic{font-family:"Amiri",serif;font-size:28px;line-height:1;color:var(--gold);text-align:right}
+  .arabic small{display:block;font-family:"Manrope",sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  /* Layout */
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+  @media(max-width:820px){.grid{grid-template-columns:1fr} .arabic{text-align:left}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .card h2{margin:0 0 4px;font-size:19px}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  /* Compass */
+  .compass-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .compass{width:min(340px,82vw);height:min(340px,82vw);position:relative}
+  .compass svg{width:100%;height:100%;display:block}
+  #dial{transition:transform .35s ease;transform-origin:170px 170px}
+  .bearing-big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:6px}
+  .bearing-big small{font-size:22px;color:var(--muted);font-weight:700}
+  .dir-name{font-size:18px;font-weight:700;color:var(--emerald)}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-top:16px}
+  @media(max-width:480px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--surface2);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:18px}
+  .stat span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .turn{margin-top:14px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--ink);border-radius:12px;padding:12px 14px;font-weight:700;width:100%;display:none}
+  .turn.show{display:block}
+  /* Controls */
+  .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+  .btn-primary{background:var(--emerald);color:#fff}
+  .btn-primary:active{transform:scale(.99)}
+  .btn-gold{background:var(--gold);color:#1a1405}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:18px 0}
+  .divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+  label{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+  select,input[type="text"],input[type="number"]{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 12px}
+  select:focus,input:focus{outline:2px solid var(--emerald);outline-offset:1px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:38px;font-size:14px;font-weight:700;cursor:pointer}
+  .chip:hover{border-color:var(--emerald);color:var(--emerald)}
+  .status{font-size:14px;border-radius:10px;padding:10px 12px;margin-top:12px;display:none}
+  .status.ok{display:block;background:#e6f4ec;color:#14532d;border:1px solid #a7d7bb}
+  .status.err{display:block;background:#fdecea;color:#7b1d14;border:1px solid #f0b4ac}
+  @media(prefers-color-scheme:dark){.status.ok{background:#123324;color:#b9f0d2;border-color:#245c40}.status.err{background:#3a1712;color:#ffc9c2;border-color:#6b2a20}}
+  .note{font-size:14px;color:var(--muted)}
+  .note li{margin-bottom:6px}
+  .how{margin-top:18px}
+  .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:700px){.how-grid{grid-template-columns:1fr}}
+  .how-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .how-item .n{width:30px;height:30px;border-radius:50%;background:var(--emerald);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:8px}
+  .how-item h3{margin:0 0 4px;font-size:16px}
+  .how-item p{margin:0;color:var(--muted);font-size:14px}
+  footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Qibla <span>Finder</span></h1>
+      <p>Find the exact direction of the Kaaba in Makkah from anywhere in the world — for prayer, anywhere you are. Apne sheher se Kaaba ki sahi disha jaaniye.</p>
+    </div>
+    <div class="arabic" aria-hidden="true">اَلْقِبْلَة<small>Al-Qibla · The Direction</small></div>
+  </header>
+
+  <div class="grid">
+    <!-- Compass card -->
+    <section class="card compass-wrap" aria-label="Qibla compass">
+      <div class="compass" role="img" aria-label="Compass showing Qibla direction">
+        <svg viewBox="0 0 340 340" id="compassSvg">
+          <circle cx="170" cy="170" r="162" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/>
+          <g id="dial">
+            <!-- ticks generated by JS -->
+            <g id="ticks"></g>
+            <text x="170" y="50" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="var(--red)" style="paint-order:stroke" stroke="var(--surface2)" stroke-width="5">N</text>
+            <text x="296" y="170" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="700" fill="var(--muted)" style="paint-order:stroke" stroke="var(--surface2)" stroke-width="5">E</text>
+            <text x="170" y="292" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="700" fill="var(--muted)" style="paint-order:stroke" stroke="var(--surface2)" stroke-width="5">S</text>
+            <text x="44" y="170" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="700" fill="var(--muted)" style="paint-order:stroke" stroke="var(--surface2)" stroke-width="5">W</text>
+            <!-- North arrow -->
+            <polygon points="170,70 161,102 179,102" fill="var(--red)" opacity="0.9"/>
+            <!-- Qibla needle -->
+            <g id="qiblaNeedle">
+              <polygon id="qiblaArrow" points="170,38 156,120 170,104 184,120" fill="var(--gold)" stroke="#8a6d14" stroke-width="1"/>
+              <text id="kaabaEmoji" x="170" y="66" text-anchor="middle" font-size="15">🕋</text>
+            </g>
+          </g>
+          <circle cx="170" cy="170" r="30" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+          <text x="170" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="var(--muted)">QIBLA</text>
+          <text id="centerDeg" x="170" y="184" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">—°</text>
+        </svg>
+      </div>
+
+      <div class="bearing-big"><span id="bearingVal">—</span><small>° from North</small></div>
+      <div class="dir-name" id="dirName">Choose your location to begin</div>
+      <p class="note" id="locLabel" style="margin:6px 0 0">Showing example: New Delhi, India</p>
+
+      <div class="turn" id="turnBox"></div>
+
+      <div class="stats">
+        <div class="stat"><span>Distance to Makkah</span><b id="distVal">— km</b></div>
+        <div class="stat"><span>Your coordinates</span><b id="coordVal" style="font-size:14px">—</b></div>
+        <div class="stat"><span>Phone heading</span><b id="headVal">—</b></div>
+      </div>
+
+      <button class="btn btn-gold" id="liveBtn" style="margin-top:16px">🧭 &nbsp;Enable Live Compass (Phone)</button>
+      <p class="note" style="margin:8px 0 0;font-size:13px">On a phone, this rotates the compass with your handset. Hold the phone flat and move it in a figure-8 to calibrate.</p>
+    </section>
+
+    <!-- Controls card -->
+    <section class="card" aria-label="Location controls">
+      <h2>Your location</h2>
+      <p class="sub">Sabse asaan: apna location allow karo. Ya sheher chuno / lat-long daalo.</p>
+
+      <button class="btn btn-primary" id="geoBtn">📍 &nbsp;Use My Location</button>
+      <div class="status" id="geoStatus" role="status"></div>
+
+      <div class="divider">or pick a city</div>
+
+      <label for="citySelect">City / Sheher</label>
+      <select id="citySelect"></select>
+      <div class="chips" id="quickChips"></div>
+
+      <div class="divider">or enter coordinates</div>
+
+      <div class="row2">
+        <div>
+          <label for="latInput">Latitude</label>
+          <input type="number" id="latInput" step="any" min="-90" max="90" placeholder="e.g. 28.6139" inputmode="decimal">
+        </div>
+        <div>
+          <label for="lonInput">Longitude</label>
+          <input type="number" id="lonInput" step="any" min="-180" max="180" placeholder="e.g. 77.2090" inputmode="decimal">
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="calcBtn" style="margin-top:12px">Calculate Qibla Direction</button>
+
+      <div class="divider">Good to know</div>
+      <ul class="note" style="margin:0;padding-left:18px">
+        <li><b>Kaaba coordinates used:</b> 21.4225° N, 39.8262° E (Makkah, Saudi Arabia).</li>
+        <li>Direction is the <b>great-circle (shortest) bearing</b> — the same method used by prayer-time apps worldwide.</li>
+        <li>Metal, speakers and phone cases with magnets can disturb a phone compass. Step away from them for best accuracy.</li>
+        <li>Your location is used <b>only in your browser</b> to do the maths — it is not sent anywhere.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="how">
+    <div class="how-grid">
+      <div class="how-item"><div class="n">1</div><h3>Allow location</h3><p>Tap “Use My Location”, or pick your city from the list — Delhi, Mumbai, Hyderabad, Dubai, Karachi, Dhaka and 40+ more.</p></div>
+      <div class="how-item"><div class="n">2</div><h3>Read the arrow</h3><p>The gold 🕋 arrow points to the Kaaba. The number is the bearing in degrees clockwise from North.</p></div>
+      <div class="how-item"><div class="n">3</div><h3>Face &amp; pray</h3><p>Turn until the gold arrow points straight up on your phone compass — that is your Qibla. On a laptop, use the degree with any compass.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    Qibla bearing is calculated with the great-circle formula from your position to the <b>Holy Kaaba, Makkah (21.4225° N, 39.8262° E)</b>. Always verify with your local masjid when in doubt.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KAABA = { lat: 21.4225, lon: 39.8262 };
+  var CITIES = [
+    ["New Delhi, India",28.6139,77.2090],["Mumbai, India",19.0760,72.8777],["Hyderabad, India",17.3850,78.4867],
+    ["Lucknow, India",26.8467,80.9462],["Kolkata, India",22.5726,88.3639],["Chennai, India",13.0827,80.2707],
+    ["Bengaluru, India",12.9716,77.5946],["Ahmedabad, India",23.0225,72.5714],["Patna, India",25.5941,85.1376],
+    ["Srinagar, India",34.0837,74.7973],["Jaipur, India",26.9124,75.7873],["Bhopal, India",23.2599,77.4126],
+    ["Kochi, India",9.9312,76.2673],["Guwahati, India",26.1445,91.7362],["Varanasi, India",25.3176,82.9739],
+    ["Karachi, Pakistan",24.8608,67.0011],["Lahore, Pakistan",31.5204,74.3587],["Islamabad, Pakistan",33.7294,73.0931],
+    ["Dhaka, Bangladesh",23.8103,90.4125],["Chittagong, Bangladesh",22.3569,91.7832],
+    ["Dubai, UAE",25.2048,55.2708],["Abu Dhabi, UAE",24.4539,54.3773],["Doha, Qatar",25.2854,51.5310],
+    ["Riyadh, Saudi Arabia",24.7136,46.6753],["Jeddah, Saudi Arabia",21.4858,39.1925],["Makkah, Saudi Arabia",21.3891,39.8579],
+    ["Kuwait City, Kuwait",29.3759,47.9774],["Muscat, Oman",23.5880,58.3829],
+    ["Jakarta, Indonesia",-6.2088,106.8456],["Kuala Lumpur, Malaysia",3.1390,101.6869],["Singapore",1.3521,103.8198],
+    ["Istanbul, Türkiye",41.0082,28.9784],["Cairo, Egypt",30.0444,31.2357],["Tehran, Iran",35.6892,51.3890],
+    ["Baghdad, Iraq",33.3152,44.3661],["Kabul, Afghanistan",34.5553,69.2075],
+    ["London, UK",51.5074,-0.1278],["Paris, France",48.8566,2.3522],["Berlin, Germany",52.5200,13.4050],
+    ["New York, USA",40.7128,-74.0060],["Chicago, USA",41.8781,-87.6298],["Houston, USA",29.7604,-95.3698],
+    ["Los Angeles, USA",34.0522,-118.2437],["Toronto, Canada",43.6532,-79.3832],["Sydney, Australia",-33.8688,151.2093],
+    ["Cape Town, South Africa",-33.9249,18.4241],["Lagos, Nigeria",6.5244,3.3792]
+  ];
+  var DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+  var DIR_FULL = {N:"North",NNE:"North-Northeast",NE:"Northeast",ENE:"East-Northeast",E:"East",ESE:"East-Southeast",SE:"Southeast",SSE:"South-Southeast",S:"South",SSW:"South-Southwest",SW:"Southwest",WSW:"West-Southwest",W:"West",WNW:"West-Northwest",NW:"Northwest",NNW:"North-Northwest"};
+
+  var state = { lat: 28.6139, lon: 77.2090, label: "New Delhi, India", bearing: null, heading: null, live: false };
+
+  // Build ticks
+  var ticks = document.getElementById('ticks');
+  var svgNS = "http://www.w3.org/2000/svg";
+  for (var i=0;i<72;i++){
+    var a = i*5 * Math.PI/180;
+    var major = i%6===0;
+    var r1 = major?138:146, r2=154;
+    var line = document.createElementNS(svgNS,'line');
+    line.setAttribute('x1', 170 + r1*Math.sin(a)); line.setAttribute('y1', 170 - r1*Math.cos(a));
+    line.setAttribute('x2', 170 + r2*Math.sin(a)); line.setAttribute('y2', 170 - r2*Math.cos(a));
+    line.setAttribute('stroke','var(--muted)'); line.setAttribute('stroke-width', major?2.5:1); line.setAttribute('opacity', major?0.9:0.45);
+    ticks.appendChild(line);
+  }
+
+  // City select
+  var sel = document.getElementById('citySelect');
+  var opt0 = document.createElement('option'); opt0.value=""; opt0.textContent="— Select a city —"; sel.appendChild(opt0);
+  CITIES.forEach(function(c,idx){
+    var o=document.createElement('option'); o.value=idx; o.textContent=c[0]; sel.appendChild(o);
+  });
+  sel.addEventListener('change', function(){
+    if(sel.value==="") return;
+    var c = CITIES[parseInt(sel.value,10)];
+    setLocation(c[1], c[2], c[0]);
+  });
+
+  // Quick chips
+  var chipsEl = document.getElementById('quickChips');
+  ["New Delhi, India","Mumbai, India","Hyderabad, India","Lucknow, India","Dubai, UAE","Karachi, Pakistan","Dhaka, Bangladesh","London, UK"].forEach(function(name){
+    var c = CITIES.filter(function(x){return x[0]===name;})[0];
+    var b=document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=name.split(',')[0];
+    b.addEventListener('click', function(){ setLocation(c[1],c[2],c[0]); sel.value = CITIES.indexOf(c); });
+    chipsEl.appendChild(b);
+  });
+
+  function toRad(d){return d*Math.PI/180;} function toDeg(r){return r*180/Math.PI;}
+  function qiblaBearing(lat, lon){
+    var f1=toRad(lat), f2=toRad(KAABA.lat), dl=toRad(KAABA.lon-lon);
+    var y=Math.sin(dl);
+    var x=Math.cos(f1)*Math.tan(f2)-Math.sin(f1)*Math.cos(dl);
+    return (toDeg(Math.atan2(y,x))+360)%360;
+  }
+  function distanceKm(lat, lon){
+    var R=6371, df=toRad(KAABA.lat-lat), dl=toRad(KAABA.lon-lon);
+    var a=Math.sin(df/2)*Math.sin(df/2)+Math.cos(toRad(lat))*Math.cos(toRad(KAABA.lat))*Math.sin(dl/2)*Math.sin(dl/2);
+    return Math.round(2*R*Math.asin(Math.sqrt(a)));
+  }
+  function fmt(n, d){ return n.toFixed(d); }
+
+  function render(){
+    var b = qiblaBearing(state.lat, state.lon);
+    state.bearing = b;
+    var dir = DIRS[Math.round(b/22.5)%16];
+    document.getElementById('bearingVal').textContent = b.toFixed(1);
+    document.getElementById('centerDeg').textContent = Math.round(b) + "°";
+    document.getElementById('dirName').textContent = dir + " · " + DIR_FULL[dir] + " — face this way";
+    document.getElementById('distVal').textContent = distanceKm(state.lat, state.lon).toLocaleString('en-IN') + " km";
+    document.getElementById('coordVal').textContent = fmt(Math.abs(state.lat),3) + "° " + (state.lat>=0?"N":"S") + ", " + fmt(Math.abs(state.lon),3) + "° " + (state.lon>=0?"E":"W");
+    document.getElementById('locLabel').textContent = "From: " + state.label;
+    document.getElementById('latInput').value = state.lat;
+    document.getElementById('lonInput').value = state.lon;
+    updateDial();
+  }
+  function updateDial(){
+    if(state.bearing===null) return;
+    var dial = document.getElementById('dial');
+    var needle = document.getElementById('qiblaNeedle');
+    var emoji = document.getElementById('kaabaEmoji');
+    if(emoji){ emoji.setAttribute('transform','rotate('+(-state.bearing)+' 170 66)'); }
+    if(state.live && state.heading!==null){
+      // Rotate whole dial by -heading so "up" = direction phone faces; needle at bearing
+      dial.setAttribute('transform','rotate('+(-state.heading)+' 170 170)');
+      needle.setAttribute('transform','rotate('+state.bearing+' 170 170)');
+      var diff = ((state.bearing - state.heading + 540)%360)-180;
+      var box = document.getElementById('turnBox');
+      box.classList.add('show');
+      if(Math.abs(diff) <= 5){ box.textContent = "✅ You are facing the Qibla — Alhamdulillah!"; }
+      else if(diff > 0){ box.textContent = "↪ Turn RIGHT by " + Math.abs(Math.round(diff)) + "° to face the Qibla"; }
+      else { box.textContent = "↩ Turn LEFT by " + Math.abs(Math.round(diff)) + "° to face the Qibla"; }
+      document.getElementById('headVal').textContent = Math.round(state.heading) + "°";
+    } else {
+      dial.setAttribute('transform','rotate(0 170 170)');
+      needle.setAttribute('transform','rotate('+state.bearing+' 170 170)');
+    }
+  }
+  function setLocation(lat, lon, label){
+    state.lat=lat; state.lon=lon; state.label=label; render();
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', function(){
+    var lat=parseFloat(document.getElementById('latInput').value);
+    var lon=parseFloat(document.getElementById('lonInput').value);
+    var st=document.getElementById('geoStatus');
+    if(isNaN(lat)||isNaN(lon)||lat<-90||lat>90||lon<-180||lon>180){
+      st.className='status err'; st.textContent='Please enter a valid latitude (−90 to 90) and longitude (−180 to 180).'; return;
+    }
+    st.className='status'; st.textContent='';
+    setLocation(lat, lon, 'Custom coordinates');
+    sel.value="";
+  });
+
+  document.getElementById('geoBtn').addEventListener('click', function(){
+    var st=document.getElementById('geoStatus');
+    if(!navigator.geolocation){ st.className='status err'; st.textContent='Geolocation is not supported on this device. Please pick a city or enter coordinates.'; return; }
+    st.className='status ok'; st.textContent='Finding your location… please allow the location prompt.';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      st.className='status ok'; st.textContent='Location found — Qibla updated for your exact position.';
+      setLocation(pos.coords.latitude, pos.coords.longitude, 'Your current location');
+      sel.value="";
+    }, function(err){
+      st.className='status err';
+      st.textContent = err.code===1 ? 'Location permission denied. Please pick your city from the list instead — it works just as well.' : 'Could not get your location. Please pick your city or enter coordinates.';
+    }, { enableHighAccuracy:true, timeout:15000, maximumAge:60000 });
+  });
+
+  // Live compass
+  function onOrient(e){
+    var h = null;
+    if(typeof e.webkitCompassHeading === 'number'){ h = e.webkitCompassHeading; }
+    else if(e.alpha !== null && e.alpha !== undefined){ h = (360 - e.alpha) % 360; }
+    if(h===null) return;
+    state.heading = h; updateDial();
+  }
+  document.getElementById('liveBtn').addEventListener('click', function(){
+    var btn=this;
+    function start(){
+      window.addEventListener('deviceorientation', onOrient, true);
+      state.live = true;
+      btn.textContent = '🧭 Live compass ON — move your phone slowly';
+      document.getElementById('headVal').textContent = '…';
+    }
+    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      DeviceOrientationEvent.requestPermission().then(function(r){ if(r==='granted') start(); else { document.getElementById('geoStatus').className='status err'; document.getElementById('geoStatus').textContent='Compass permission denied. You can still use the degree shown above with any compass.'; } }).catch(function(){});
+    } else if(typeof DeviceOrientationEvent !== 'undefined'){
+      start();
+    } else {
+      document.getElementById('geoStatus').className='status err';
+      document.getElementById('geoStatus').textContent='This device has no compass sensor. Use the bearing degree above with a compass or the sun / local masjid direction.';
+    }
+  });
+
+  render();
+})();
+</script>
+<!-- Gmail signup — Good Morning Kids email list (email-link verified) -->
+<section id="gmk-email-signup" style="max-width:640px;margin:28px auto 0;padding:20px 16px;text-align:center;border-top:2px dashed #f0c040;">
+<h3 style="margin:0 0 6px;font-size:18px;">Apna Gmail daalo — verify karo, naye free tools aur updates ki khabar pao</h3>
+<p style="margin:0 0 12px;color:#666;font-size:14px;">Hum aapke Gmail par ek verification link bhejenge. Link par click karte hi aapka email save ho jayega. Koi spam nahi.</p>
+<form id="gmkEmailForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+<input id="gmkEmailInput" type="email" required placeholder="aapka@gmail.com" style="flex:1;min-width:220px;max-width:320px;padding:10px 12px;font-size:15px;border:1px solid #ccc;border-radius:8px;" />
+<button type="submit" style="padding:10px 18px;font-size:15px;background:#f59e0b;color:#fff;border:none;border-radius:8px;cursor:pointer;">Verification Link Bhejo</button>
+</form>
+<p id="gmkEmailMsg" style="margin:10px 0 0;font-size:14px;min-height:20px;"></p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var TOOL_NAME = "qibla-finder";
+var TOOL_URL = "https://abcd842323-spec.github.io/qibla-finder/";
+var form = document.getElementById("gmkEmailForm");
+var input = document.getElementById("gmkEmailInput");
+var msg = document.getElementById("gmkEmailMsg");
+var fbDb = null;
+function show(color, text){ msg.style.color = color; msg.textContent = text; }
+function initFb(){
+if (typeof firebase === "undefined") return false;
+if (!firebase.apps || !firebase.apps.length) {
+firebase.initializeApp({apiKey:"AIzaSyBwPT-AfPvxH3AbEJ8IMPDVFwieZfvv-yg",authDomain:"good-morning-kids-17b08.firebaseapp.com",projectId:"good-morning-kids-17b08",storageBucket:"good-morning-kids-17b08.firebasestorage.app",messagingSenderId:"805083378699",appId:"1:805083378699:web:a904d43f2cd2933aedc30e"});
+}
+fbDb = firebase.firestore();
+return true;
+}
+function handleEmailLink(){
+if (typeof firebase === "undefined") return;
+if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
+var email = window.localStorage.getItem("gmkEmailForSignIn");
+if (!email) {
+email = window.prompt("Verification ke liye apna Gmail dobara daalo:");
+if (!email) return;
+}
+if (!initFb()) { show("#c00", "Verify nahi ho paya — internet check karke dobara try karo."); return; }
+firebase.auth().signInWithEmailLink(email, window.location.href).then(function(){
+window.localStorage.removeItem("gmkEmailForSignIn");
+return fbDb.collection("toolEmails").add({email: email.trim().toLowerCase(), tool: TOOL_NAME, verified: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+}).then(function(){
+show("green", "Gmail verify ho gaya, dhanyavaad! \u2713");
+if (form) form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Verification link kaam nahi kar raha — naya link mangne ke liye dobara Gmail daalo.");
+});
+}
+form.addEventListener("submit", function(e){
+e.preventDefault();
+var email = input.value.trim().toLowerCase();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show("#c00", "Sahi Gmail daalo — jaise aapka@gmail.com"); return; }
+show("#666", "Verification link bhej rahe hain…");
+if (!initFb()) { show("#c00", "Abhi link nahi bhej paye — internet check karke dobara try karo."); return; }
+var actionCodeSettings = { url: TOOL_URL, handleCodeInApp: true };
+firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings).then(function(){
+window.localStorage.setItem("gmkEmailForSignIn", email);
+show("green", "Verification link bhej diya! Apne Gmail me link kholo aur verify karo — tabhi aapka email save hoga.");
+form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Link nahi bhej paye — dobara try karo.");
+});
+});
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", handleEmailLink);
+} else {
+handleEmailLink();
+}
+})();
+</script>
+
+
+<div style="text-align:center;padding:18px 12px 28px;color:#666;font-size:14px;">By Mahesh Kumar</div>
+
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
